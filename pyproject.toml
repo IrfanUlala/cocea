@@ -1,0 +1,22 @@
+[project]
+name = "ecomerce-automation"
+version = "0.1.0"
+description = "Pembuat konten video affiliate: produk -> naskah -> video -> persetujuan"
+requires-python = ">=3.12"
+dependencies = ["anthropic", "edge-tts>=7.2", "pillow>=11", "pydantic>=2.9"]
+
+[project.scripts]
+affiliate = "affiliate.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/affiliate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konten Affiliate</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f6f5;--kartu:#fff;--teks:#17211d;--redup:#5b6963;--garis:#d5dcd8;--utama:#0b6b4f;--diatas:#fff;--bahaya:#a92c22;--lembut:#e3efea;--awas:#fff3d6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#111714;--kartu:#1a221e;--teks:#e8efeb;--redup:#9dada5;--garis:#33403a;--utama:#5cc9a2;--diatas:#08261b;--bahaya:#ff9a8f;--lembut:#20352c;--awas:#40351a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--teks)}
+.tata{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--garis);padding:20px 14px;background:var(--kartu)}nav h1{font-size:18px;margin:0 8px 16px}
+nav button{display:block;width:100%;text-align:left;background:none;color:var(--teks);border:0;margin:2px 0;font-weight:500}
+nav button[aria-current=page]{background:var(--lembut)}nav small{display:block;color:var(--redup);font-weight:400}
+main{padding:28px;max-width:980px;width:100%}h2{margin:0 0 4px;font-size:26px;overflow-wrap:anywhere}h3{margin:0 0 12px;font-size:18px}
+section{background:var(--kartu);border:1px solid var(--garis);border-radius:10px;padding:20px;margin:18px 0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0}input,textarea,select{display:block;width:100%;font:inherit;font-weight:400;padding:9px 10px;margin-top:4px;border:1px solid var(--garis);border-radius:7px;background:var(--bg);color:var(--teks)}
+label.cek{display:flex;gap:10px;font-weight:400;align-items:start}label.cek input{width:18px;height:18px;margin:3px 0 0;flex:none}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:7px;border:1px solid var(--utama);background:var(--utama);color:var(--diatas);cursor:pointer}
+button.dua{background:none;color:var(--utama)}button.bahaya{background:none;border-color:var(--bahaya);color:var(--bahaya)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--utama);outline-offset:2px}.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.redup{color:var(--redup);font-size:14px}.kotak{white-space:pre-wrap;background:var(--awas);padding:12px;border-radius:7px;margin:12px 0;overflow-wrap:anywhere}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}.media figure{margin:0}.media img,.media video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:var(--bg)}figcaption{font-size:13px;overflow-wrap:anywhere}
+.adegan{border-top:1px solid var(--garis);padding-top:10px;margin-top:16px}.dua-kolom{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.tinjau{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px}.tinjau video{width:100%;aspect-ratio:9/16;border-radius:8px;background:#000}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--bg);padding:12px;border-radius:7px;margin:0}
+.gulir{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--garis);text-align:right}th:first-child,td:first-child{text-align:left}
+#info{position:fixed;right:20px;bottom:20px;max-width:min(440px,calc(100vw - 40px));background:var(--teks);color:var(--bg);padding:14px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}#info:empty{display:none}
+@media(max-width:760px){.tata,.tinjau,.dua-kolom{grid-template-columns:minmax(0,1fr)}nav{border-right:0;border-bottom:1px solid var(--garis)}main{padding:18px}.tinjau video{max-width:270px}}
+</style></head><body><div class="tata"><nav aria-label="Produk"></nav><main></main></div><div id="info" role="status"></div>
+<script>
+const TOKEN="__TOKEN__",$=s=>document.querySelector(s);
+const TAHAP={baru:"Baru",video_siap:"Menunggu persetujuan",disetujui:"Disetujui, siap diunggah",ditolak:"Ditolak",diunggah:"Sudah diunggah"};
+const NAMA={instagram:"Instagram",facebook:"Facebook",youtube:"YouTube"},VID=/\.(mp4|mov|webm|mkv)$/i;
+let data,pilih=decodeURIComponent(location.hash.slice(1)),kotor=false;
+// Semua teks masuk sebagai text node, tidak pernah sebagai HTML.
+function el(t,p={},...anak){const e=document.createElement(t);for(const[k,v]of Object.entries(p)){if(k.startsWith("on"))e[k]=v;else if(k in e&&k!=="list")e[k]=v;else e.setAttribute(k,v)}e.append(...anak.flat().filter(x=>x!=null&&x!==false));return e}
+let timer;function info(t,lama=6000){$("#info").textContent=t;clearTimeout(timer);timer=setTimeout(()=>$("#info").textContent="",lama)}
+async function api(jalur,isi){const o=isi===undefined?{}:{method:"POST",headers:{"X-Token":TOKEN},body:isi instanceof File?isi:JSON.stringify(isi)};
+ let r;try{r=await fetch(jalur,o)}catch{throw Error("Server tidak merespons. Pastikan terminal 'affiliate ui' masih terbuka.")}
+ const d=await r.json();if(!r.ok)throw Error(d.galat);return d}
+async function muat(){data=await api("/api/data");kotor=false;gambar()}
+async function aksi(b,f,pesan){const teks=b.textContent;b.disabled=true;b.textContent="Memproses…";try{await f();await muat();if(pesan)info(pesan)}catch(e){info(e.message,15000)}finally{b.disabled=false;b.textContent=teks}}
+const tombol=(t,f,pesan,kelas="")=>el("button",{type:"button",className:kelas,onclick:e=>aksi(e.currentTarget,f,pesan)},t);
+const isian=(l,p={},t="input")=>el("label",{},l,el(t,p));
+function buka(s){if(kotor&&s!==pilih){info("Naskah belum disimpan. Simpan dulu, atau klik sekali lagi untuk meninggalkannya.");kotor=false;return}pilih=s;history.replaceState(null,"","#"+encodeURIComponent(s));gambar();scrollTo(0,0)}
+function gambar(){
+ const p=data.produk.find(x=>x.slug===pilih);if(!p&&pilih!=="+laporan")pilih="+baru";
+ const nav=(id,t,k)=>el("button",{type:"button",onclick:()=>buka(id),...(id===pilih?{"aria-current":"page"}:{})},t,k&&el("small",{},k));
+ $("nav").replaceChildren(el("h1",{},"Konten Affiliate"),nav("+baru","+ Produk baru"),nav("+laporan","Laporan"),el("hr"),...data.produk.map(x=>nav(x.slug,x.produk.nama,data.tugas[x.slug]?.jalan?"Sedang membuat video…":TAHAP[x.status.tahap])));
+ $("main").replaceChildren(...(p?halProduk(p):pilih==="+laporan"?halLaporan():halBaru()));
+ if(data.rusak.length)$("main").prepend(el("div",{className:"kotak"},"Data produk rusak:\n"+data.rusak.join("\n")))}
+function halBaru(){
+ const f=el("form",{onsubmit:e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f)),slug=v.nama.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  aksi(e.submitter,async()=>{await api("/api/baru",{slug,nama:v.nama,link_affiliate:v.link,sumber_media:v.sumber,fakta:v.fakta.split("\n").map(x=>x.trim()).filter(Boolean)});pilih=slug;history.replaceState(null,"","#"+slug)},"Produk dibuat. Sekarang tambahkan foto atau klip.")}},
+  isian("Nama produk",{name:"nama",required:true}),isian("Link affiliate",{name:"link",type:"url",required:true,placeholder:"https://s.shopee.co.id/…"}),
+  isian("Fakta produk, satu per baris",{name:"fakta",rows:5,required:true,placeholder:"dua tingkat\nbisa diputar"},"textarea"),
+  isian("Asal foto dan video",{name:"sumber",required:true,placeholder:"rekaman sendiri"}),el("p",{className:"redup"},"Tulis hanya fakta yang ada di halaman produk. Foto milik penjual perlu izin."),el("button",{},"Buat produk"));
+ return[el("h2",{},"Produk baru"),el("section",{},f)]}
+function halLaporan(){const n=x=>x.toLocaleString("id-ID");return[el("h2",{},"Laporan"),el("section",{},data.laporan.length?el("div",{className:"gulir"},el("table",{},el("thead",{},el("tr",{},["Produk","Tayangan","Klik","Pesanan","Komisi (Rp)"].map(x=>el("th",{scope:"col"},x)))),el("tbody",{},data.laporan.map(r=>el("tr",{},[r.slug,n(r.tayangan),n(r.klik),n(r.pesanan),n(r.komisi)].map(x=>el("td",{},x))))))):"Belum ada data. Catat performa dari halaman produk setelah video diunggah.")]}
+function halProduk(p){
+ const s=p.status,t=data.tugas[p.slug]||{},h=[el("h2",{},p.produk.nama),el("div",{className:"redup"},t.jalan?"Sedang membuat video…":TAHAP[s.tahap],s.alasan&&": "+s.alasan)];
+ const berkas=el("input",{type:"file",multiple:true,accept:".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,.mkv","aria-label":"Pilih foto atau video",onchange:async()=>{const pilihan=[...berkas.files];berkas.disabled=true;const gagal=[];
+  for(const f of pilihan){info("Mengunggah "+f.name+"…",600000);try{await api(`/media/${p.slug}?nama=${encodeURIComponent(f.name)}`,f)}catch(e){gagal.push(e.message)}}
+  const draf=kotor&&bacaNaskah();await muat();if(draf){const x=data.produk.find(x=>x.slug===p.slug);x.naskah=draf;gambar();kotor=true}
+  info(gagal.length?gagal.join("\n"):"Media ditambahkan.",gagal.length?15000:6000)}});
+ h.push(el("section",{},el("h3",{},"1. Foto dan video"),el("div",{className:"media"},p.media.map(m=>{const src=`/file/${p.slug}/media/${encodeURIComponent(m)}`;return el("figure",{},VID.test(m)?el("video",{src,muted:true,preload:"metadata"}):el("img",{src,alt:m,loading:"lazy"}),el("figcaption",{},m))})),berkas,el("p",{className:"redup"},"Asal media: "+p.produk.sumber_media)));
+ if(s.tahap!=="diunggah")h.push(secNaskah(p,t));
+ if(p.video)h.push(secTinjau(p,t));
+ if(["disetujui","diunggah"].includes(s.tahap))h.push(secUnggah(p));
+ if(s.tahap==="diunggah")h.push(secCatat(p));
+ return h}
+function kotakAdegan(p,a={narasi:"",teks_layar:"",media:p.media[0]||""}){
+ const pilihan=[...new Set([a.media,...p.media])].filter(Boolean);
+ const k=el("div",{className:"adegan"},isian("Narasi yang diucapkan",{name:"narasi",rows:2,value:a.narasi},"textarea"),el("div",{className:"dua-kolom"},isian("Teks di layar",{name:"teks_layar",maxLength:60,value:a.teks_layar}),el("label",{},"Foto atau video",el("select",{name:"media"},pilihan.map(m=>el("option",{value:m,selected:m===a.media},p.media.includes(m)?m:m+" (tidak ada)"))))),el("button",{type:"button",className:"dua",onclick:()=>{k.remove();kotor=true}},"Hapus adegan"));return k}
+function bacaNaskah(){const f=$("#naskah"),v=n=>f.querySelector(`[name=${n}]`).value;return{adegan:[...f.querySelectorAll(".adegan")].map(k=>Object.fromEntries(["narasi","teks_layar","media"].map(n=>[n,k.querySelector(`[name=${n}]`).value]))),caption:v("caption"),hashtag:v("hashtag").split(/\s+/).filter(Boolean)}}
+function secNaskah(p,t){
+ const n=p.naskah,simpan=()=>api(`/api/${p.slug}/naskah`,bacaNaskah()),wadah=el("div",{},(n?n.adegan:[undefined,undefined,undefined]).map(a=>kotakAdegan(p,a)));
+ const minta=`Buatkan naskah untuk ${p.slug} sesuai AGENTS.md, lalu jalankan cek.`;
+ return el("section",{},el("h3",{},"2. Naskah"),
+  !n&&el("div",{},el("p",{},"Isi sendiri di bawah, atau minta Claude Code dengan pesan ini, lalu muat ulang halaman:"),el("pre",{},minta),el("div",{className:"baris"},tombolSalin(minta,"Salin pesan"),tombol("Muat ulang naskah",async()=>{},"","dua"),tombol("Buat lewat Claude API",()=>api(`/api/${p.slug}/naskah-ai`,{}),"Naskah dibuat. Periksa faktanya.","dua"))),
+  p.masalah.length>0&&el("div",{className:"kotak"},"Perlu diperbaiki:\n"+p.masalah.map(x=>"• "+x).join("\n")),
+  t.galat&&el("div",{className:"kotak"},"Video gagal dibuat:\n"+t.galat),
+  el("form",{id:"naskah",onsubmit:e=>e.preventDefault(),oninput:()=>kotor=true},wadah,el("div",{className:"baris"},el("button",{type:"button",className:"dua",onclick:()=>{wadah.append(kotakAdegan(p));kotor=true}},"+ Tambah adegan")),
+   isian("Caption",{name:"caption",rows:3,value:n?.caption||""},"textarea"),isian("Hashtag, pisahkan dengan spasi",{name:"hashtag",value:n?.hashtag.join(" ")||"",placeholder:"#dapurrapi #rakbumbu #rumahrapi"})),
+  el("p",{className:"redup"},"3–7 adegan, total 25–110 kata, tanpa harga, testimoni, atau klaim mutlak. Link dan keterangan affiliate ditambahkan otomatis."),
+  t.jalan?el("p",{role:"status"},"Video sedang dibuat, biasanya kurang dari satu menit…"):el("div",{className:"baris"},tombol("Simpan naskah",simpan,"Naskah disimpan.","dua"),tombol(p.video?"Simpan dan buat ulang video":"Simpan dan buat video",async()=>{await simpan();try{await api(`/api/${p.slug}/render`,{})}catch(e){await muat();throw e}pantau()})))}
+function tombolSalin(t,l){return el("button",{type:"button",className:"dua",onclick:async()=>{try{await navigator.clipboard.writeText(t);info("Disalin.")}catch{info("Tidak bisa menyalin otomatis. Pilih teksnya lalu tekan Ctrl+C.")}}},l)}
+function secTinjau(p,t){
+ const s=p.status,src=`/file/${p.slug}/video?v=${s.sidik}`,teks=["Video sudah saya tonton sampai selesai","Fakta sesuai dengan halaman produk","Foto, video, dan link sudah benar dan boleh dipakai"],cek=teks.map(()=>el("input",{type:"checkbox",onchange:()=>setuju.disabled=!cek.every(c=>c.checked)}));
+ const setuju=tombol("Setujui",()=>api(`/api/${p.slug}/setujui`,{sidik:s.sidik}),"Disetujui. Silakan unggah videonya.");setuju.disabled=true;
+ const alasan=el("input",{placeholder:"Alasan penolakan","aria-label":"Alasan penolakan"});
+ return el("section",{},el("h3",{},"3. Tinjau video"),p.usang&&s.tahap!=="diunggah"&&el("div",{className:"kotak"},"Naskah atau data produk berubah setelah video ini dibuat. Buat ulang video agar perubahannya ikut."),
+  el("div",{className:"tinjau"},el("video",{src,controls:true,preload:"metadata"}),el("div",{},el("pre",{},p.caption),el("div",{className:"baris"},tombolSalin(p.caption,"Salin caption"),el("a",{href:src,download:p.slug+".mp4"},"Simpan video")),
+   s.tahap==="video_siap"&&!t.jalan&&el("div",{},cek.map((c,i)=>el("label",{className:"cek"},c,teks[i])),el("div",{className:"baris"},setuju)),
+   ["video_siap","disetujui"].includes(s.tahap)&&!t.jalan&&el("div",{className:"baris"},alasan,tombol("Tolak",()=>api(`/api/${p.slug}/tolak`,{alasan:alasan.value}),"Ditolak. Perbaiki naskahnya, lalu buat ulang.","bahaya")))))}
+function secUnggah(p){const u=el("input",{type:"url",placeholder:"https://…","aria-label":"URL postingan"});return el("section",{},el("h3",{},"4. Unggah manual"),el("p",{},"Unggah video dan caption ke Instagram, Facebook, atau YouTube, lalu tempel link postingannya."),p.status.url.map(x=>el("div",{},el("a",{href:x,target:"_blank",rel:"noopener noreferrer"},x))),el("div",{className:"baris"},u,tombol("Catat link",()=>api(`/api/${p.slug}/diunggah`,{url:u.value}),"Link postingan dicatat.")))}
+function secCatat(p){const f=el("form",{onsubmit:e=>{e.preventDefault();aksi(e.submitter,()=>api(`/api/${p.slug}/catat`,Object.fromEntries(new FormData(f))),"Performa dicatat. Lihat di Laporan.")}},el("label",{},"Platform",el("select",{name:"platform"},Object.entries(NAMA).map(([v,t])=>el("option",{value:v},t)))),el("div",{className:"dua-kolom"},[["tayangan","Tayangan"],["klik","Klik"],["pesanan","Pesanan"],["komisi","Komisi (Rp)"]].map(([n,l])=>isian(l,{name:n,type:"number",min:0,step:1,required:true}))),el("button",{},"Catat"));return el("section",{},el("h3",{},"5. Performa"),el("p",{className:"redup"},"Isi angka total sampai hari ini, bukan tambahannya."),f)}
+let memantau=false;async function pantau(){if(memantau)return;memantau=true;try{for(;;){await new Promise(r=>setTimeout(r,2000));let t;try{t=await api("/api/tugas")}catch(e){info(e.message);continue}
+ if(!Object.values(t).some(x=>x.jalan)){const lama=Object.keys(data.tugas).find(k=>data.tugas[k].jalan);if(kotor){info("Video selesai diproses. Simpan naskah untuk memperbarui halaman.",15000)}else await muat();if(lama&&t[lama]?.galat)info("Video gagal dibuat: "+t[lama].galat,15000);else if(!kotor)info("Video selesai. Silakan ditonton.");return}}}finally{memantau=false}}
+muat().then(()=>{if(Object.values(data.tugas).some(t=>t.jalan))pantau()}).catch(e=>info(e.message,60000));
+</script></body></html>

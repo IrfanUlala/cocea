@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+# Data usaha dan media: lokal, jangan ikut ke repo
+produk/*
+!produk/.gitkeep
+data/*
+!data/.gitkeep
