@@ -25,7 +25,7 @@ def akar() -> Path:
     for p in [Path.cwd(), *Path.cwd().parents]:
         if (p / "pyproject.toml").exists() and (p / "produk").is_dir():
             return p
-    raise Galat("Jalankan perintah ini dari dalam folder proyek ecomerce-automation.")
+    raise Galat("Jalankan perintah ini dari dalam folder proyek Cocea.")
 
 
 def tulis(path: Path, isi: str) -> None:

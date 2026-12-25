@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Konten Affiliate</title><link rel="icon" href="data:,">
+<title>Cocea</title><link rel="icon" href="data:,">
 <style>
 :root{--bg:#f4f6f5;--kartu:#fff;--teks:#17211d;--redup:#5b6963;--garis:#d5dcd8;--utama:#0b6b4f;--diatas:#fff;--bahaya:#a92c22;--lembut:#e3efea;--awas:#fff3d6;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#111714;--kartu:#1a221e;--teks:#e8efeb;--redup:#9dada5;--garis:#33403a;--utama:#5cc9a2;--diatas:#08261b;--bahaya:#ff9a8f;--lembut:#20352c;--awas:#40351a;color-scheme:dark}}
@@ -43,7 +43,7 @@ function buka(s){if(kotor&&s!==pilih){info("Naskah belum disimpan. Simpan dulu, 
 function gambar(){
  const p=data.produk.find(x=>x.slug===pilih);if(!p&&pilih!=="+laporan")pilih="+baru";
  const nav=(id,t,k)=>el("button",{type:"button",onclick:()=>buka(id),...(id===pilih?{"aria-current":"page"}:{})},t,k&&el("small",{},k));
- $("nav").replaceChildren(el("h1",{},"Konten Affiliate"),nav("+baru","+ Produk baru"),nav("+laporan","Laporan"),el("hr"),...data.produk.map(x=>nav(x.slug,x.produk.nama,data.tugas[x.slug]?.jalan?"Sedang membuat video…":TAHAP[x.status.tahap])));
+ $("nav").replaceChildren(el("h1",{},"Cocea"),nav("+baru","+ Produk baru"),nav("+laporan","Laporan"),el("hr"),...data.produk.map(x=>nav(x.slug,x.produk.nama,data.tugas[x.slug]?.jalan?"Sedang membuat video…":TAHAP[x.status.tahap])));
  $("main").replaceChildren(...(p?halProduk(p):pilih==="+laporan"?halLaporan():halBaru()));
  if(data.rusak.length)$("main").prepend(el("div",{className:"kotak"},"Data produk rusak:\n"+data.rusak.join("\n")))}
 function halBaru(){

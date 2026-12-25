@@ -3,6 +3,7 @@
 Baca file ini sebelum bekerja. Pengguna berbahasa Indonesia; jawab dan tulis dokumentasi dalam bahasa Indonesia.
 
 ## Tujuan
+Nama proyek: **Cocea**. Perintah dan paket Python-nya tetap bernama `affiliate`.
 Pengguna tidak punya produk sendiri. Tahap 1 adalah affiliate (Shopee Affiliate) dengan video pendek untuk
 Instagram Reels, Facebook, dan YouTube Shorts. Marketplace menyusul setelah ada produk yang terbukti laku.
 

@@ -1,7 +1,30 @@
-# Ecomerce Automation
+# Cocea
 
-Mengubah data produk affiliate menjadi video vertikal 1080x1920 dan caption siap unggah.
-Niche awal: perlengkapan rumah dan dapur. Program affiliate: Shopee Affiliate.
+Cocea membantu affiliate marketer Indonesia membuat video promosi pendek dari data produk dan foto,
+tanpa harus punya produk, stok, atau kemampuan mengedit video.
+
+## Tujuan
+
+Membuat konten affiliate secara rutin itu memakan waktu: menulis naskah, mengisi suara, mengedit, lalu mencatat hasilnya.
+Cocea mengotomatiskan bagian yang berulang, sementara keputusan akhir tetap di tangan manusia.
+
+- **Untuk siapa:** kreator affiliate perorangan yang bekerja dari komputernya sendiri.
+- **Masukan:** nama produk, link affiliate, fakta produk, dan foto atau klip.
+- **Hasil:** video vertikal 1080x1920 dengan suara Indonesia dan teks layar, plus caption siap unggah untuk
+  Instagram Reels, Facebook, dan YouTube Shorts.
+- **Fokus awal:** perlengkapan rumah dan dapur lewat Shopee Affiliate.
+
+## Prinsip
+
+- **Jujur:** hanya memakai fakta yang diberikan. Testimoni, klaim mutlak, dan harga disaring otomatis, walau penyaringnya tidak sempurna.
+- **Transparan:** keterangan link affiliate dan suara AI selalu ada di video dan caption.
+- **Manusia yang memutuskan:** setiap video harus ditonton dan disetujui sebelum dicatat sebagai diunggah.
+- **Data lokal:** produk, media, dan catatan komisi disimpan di komputer sendiri. Lihat [data yang keluar dari komputer](#data-yang-keluar-dari-komputer).
+
+## Status
+
+Sudah ada: data produk, naskah, render video, persetujuan, pencatatan performa, dan antarmuka web lokal.
+Belum ada: posting otomatis, riset produk, dan integrasi marketplace. Rencananya ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Alur: `baru -> naskah -> render -> setujui -> unggah manual -> diunggah -> catat -> laporan`
 
@@ -12,6 +35,8 @@ Agent AI: baca [AGENTS.md](AGENTS.md) dulu.
 Butuh `uv`, `ffmpeg`, `fontconfig`, dan font Montserrat (jika tidak ada, sistem memilih font pengganti).
 
 ```bash
+git clone https://github.com/IrfanUlala/cocea.git
+cd cocea
 uv sync
 uv run affiliate --help
 ```

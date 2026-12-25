@@ -1,7 +1,7 @@
 [project]
-name = "ecomerce-automation"
+name = "cocea"
 version = "0.1.0"
-description = "Pembuat konten video affiliate: produk -> naskah -> video -> persetujuan"
+description = "Pembuat video affiliate berbahasa Indonesia dari data produk dan foto, dengan persetujuan manusia"
 requires-python = ">=3.12"
 dependencies = ["anthropic", "edge-tts>=7.2", "pillow>=11", "pydantic>=2.9"]
 
